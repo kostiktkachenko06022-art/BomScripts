@@ -8,9 +8,42 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { min-height: 100%; background: #000; color: #fff; font-family: 'Segoe UI', Arial, sans-serif; }
   #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-  .app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 16px; }
+
+  /* Гирлянда */
+  .garland {
+    position: fixed; top: 0; left: 0; width: 100%; height: 16px; z-index: 5;
+    display: flex; justify-content: space-around; pointer-events: none;
+  }
+  .garland span {
+    width: 8px; height: 8px; border-radius: 50%; margin-top: 4px;
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .garland span:nth-child(5n+1) { background: #ff4b4b; animation-delay: 0s; }
+  .garland span:nth-child(5n+2) { background: #ffd166; animation-delay: 0.3s; }
+  .garland span:nth-child(5n+3) { background: #4da3ff; animation-delay: 0.6s; }
+  .garland span:nth-child(5n+4) { background: #51cf66; animation-delay: 0.9s; }
+  .garland span:nth-child(5n+5) { background: #c77dff; animation-delay: 1.2s; }
+
+  /* Ёлка */
+  .tree-wrap {
+    position: fixed; right: 12px; bottom: 12px; z-index: 6; text-align: center;
+    user-select: none;
+  }
+  .tree {
+    font-size: 64px; cursor: pointer; filter: drop-shadow(0 0 12px rgba(81,207,102,0.6));
+    transition: transform .1s;
+  }
+  .tree:active { transform: scale(0.92); }
+  .tree-toys { font-size: 20px; margin-top: -10px; min-height: 22px; }
+  .tree-title { font-size: 10px; opacity: 0.6; }
+
+  .app { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; padding: 16px; padding-top: 26px; }
   .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
-  .logo { font-weight: 900; font-size: 24px; letter-spacing: 1px; background: linear-gradient(90deg,#4da3ff,#ffffff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .logo { font-weight: 900; font-size: 24px; letter-spacing: 1px; background: linear-gradient(90deg,#4da3ff,#fff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .btn { background: #1c1c1c; color: #fff; border: 1px solid #333; border-radius: 10px; padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 14px; transition: .15s; }
   .btn:hover { background: #2a2a2a; }
@@ -52,7 +85,7 @@
   .modal h2 { font-size: 20px; margin-bottom: 14px; }
   .field { margin-bottom: 10px; }
   .field label { display: block; font-size: 12px; opacity: 0.6; margin-bottom: 4px; }
-  .field input, .field textarea, .field select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #333; background: #0a0a0a; color: #fff; font-size: 14px; outline: none; font-family: inherit; }
+  .field input, .field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #333; background: #0a0a0a; color: #fff; font-size: 14px; outline: none; font-family: inherit; }
   .field textarea { min-height: 120px; resize: vertical; font-family: monospace; }
   .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
   .switch-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #222; }
@@ -83,11 +116,22 @@
   .status-banned { background: #c0392b; }
   .status-muted { background: #f39c12; color: #000; }
   .status-verified { background: #1a73e8; }
+
+  .profile-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 14px; }
+  .profile-row span:first-child { opacity: 0.6; }
 </style>
 </head>
 <body>
 
 <canvas id="snow"></canvas>
+
+<div class="garland" id="garland" style="display:none;"></div>
+
+<div class="tree-wrap" id="treeWrap" style="display:none;">
+  <div class="tree" id="tree">🎄</div>
+  <div class="tree-toys" id="treeToys"></div>
+  <div class="tree-title" id="treeTitle">Украсить</div>
+</div>
 
 <div class="app">
   <div class="topbar">
@@ -95,6 +139,7 @@
     <div class="top-actions">
       <button class="btn" id="btnSettings">⚙ Настройки</button>
       <button class="btn" id="btnAdmin" style="display:none;">🛡 Админ-панель</button>
+      <button class="btn" id="btnProfile">👤 Профиль</button>
       <button class="btn" id="btnAnon">👤 Войти анонимно</button>
       <button class="btn" id="btnGoogle">Войти через Google</button>
       <button class="btn blue" id="btnAuth">Войти / Регистрация</button>
@@ -132,15 +177,38 @@
   </div>
 </div>
 
+<!-- Настройки -->
 <div class="overlay" id="settingsOverlay">
   <div class="modal">
     <h2>Настройки</h2>
     <div class="switch-row"><span>Снегопад</span><button class="switch on" id="swSnow"></button></div>
     <div class="switch-row"><span>Новогодняя музыка</span><button class="switch" id="swMusic"></button></div>
+    <div class="switch-row"><span>Гирлянда</span><button class="switch on" id="swGarland"></button></div>
+    <div class="switch-row"><span>Ёлочка</span><button class="switch on" id="swTree"></button></div>
+    <div class="switch-row"><span>Режим украшения ёлки</span><button class="switch" id="swTreeMode"></button></div>
     <div class="modal-actions"><button class="btn" id="closeSettings">Закрыть</button></div>
   </div>
 </div>
 
+<!-- Профиль -->
+<div class="overlay" id="profileOverlay">
+  <div class="modal">
+    <h2>Профиль</h2>
+    <div id="profileInfo"></div>
+    <div class="field" style="margin-top:12px;">
+      <label>Новое имя</label>
+      <input id="profileName" placeholder="Ваше имя">
+    </div>
+    <div class="msg" id="profileMsg"></div>
+    <div class="modal-actions">
+      <button class="btn red" id="btnDeleteAccount">Удалить аккаунт</button>
+      <button class="btn blue" id="btnSaveProfile">Сохранить</button>
+      <button class="btn" id="btnCloseProfile">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<!-- Вход -->
 <div class="overlay" id="authOverlay">
   <div class="modal">
     <h2 id="authTitle">Вход / Регистрация</h2>
@@ -159,16 +227,15 @@
   </div>
 </div>
 
+<!-- Публикация -->
 <div class="overlay" id="publishOverlay">
   <div class="modal">
     <h2>Опубликовать скрипт</h2>
     <div class="field"><label>Название</label><input id="pubTitle"></div>
     <div class="field"><label>Описание</label><input id="pubDesc"></div>
-    <div class="field"><label>Место / Игра / Платформа</label><input id="pubPlace" placeholder="Например: Standoff 2, Roblox, ПК"></div>
+    <div class="field"><label>Место / Игра / Платформа</label><input id="pubPlace" placeholder="Например: Standoff 2"></div>
     <div class="field"><label>Код скрипта</label><textarea id="pubCode"></textarea></div>
-    <div class="field"><label>Прикрепить файлы (изображения, видео, txt)</label>
-      <input type="file" id="pubFiles" multiple>
-    </div>
+    <div class="field"><label>Прикрепить файлы</label><input type="file" id="pubFiles" multiple></div>
     <div class="msg" id="pubMsg"></div>
     <div class="modal-actions">
       <button class="btn" id="btnClosePub">Отмена</button>
@@ -177,6 +244,7 @@
   </div>
 </div>
 
+<!-- Просмотр -->
 <div class="overlay" id="viewOverlay">
   <div class="modal">
     <h2 id="viewTitle">Скрипт</h2>
@@ -195,10 +263,15 @@
   </div>
 </div>
 
+<!-- Админка -->
 <div class="overlay" id="adminOverlay">
   <div class="modal">
     <h2>🛡 Админ-панель</h2>
-    <div id="adminList" style="max-height:60vh; overflow-y:auto;"></div>
+    <div style="margin-bottom:10px;">
+      <button class="btn" id="adminTabUsers">Пользователи</button>
+      <button class="btn" id="adminTabScripts">Скрипты</button>
+    </div>
+    <div id="adminContent" style="max-height:55vh; overflow-y:auto;"></div>
     <div class="modal-actions"><button class="btn" id="btnCloseAdmin">Закрыть</button></div>
   </div>
 </div>
@@ -210,11 +283,11 @@
   import {
     getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
     signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut, updateProfile,
-    signInAnonymously
+    signInAnonymously, deleteUser
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp,
-    doc, getDoc, setDoc, updateDoc, onSnapshot
+    doc, getDoc, setDoc, updateDoc, onSnapshot, deleteDoc
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -241,6 +314,8 @@
   let currentUserDoc = null;
   let currentViewScript = null;
   let currentFilter = 'all';
+  let treeMode = false;
+  let treeToysCount = parseInt(localStorage.getItem('treeToysCount') || '0');
 
   function isOwner(user) {
     if (!user) return false;
@@ -250,6 +325,26 @@
     if (currentUserDoc && currentUserDoc.name && ADMIN_NAMES.map(n => n.toLowerCase()).includes(currentUserDoc.name.toLowerCase())) return true;
     return false;
   }
+
+  // Гирлянда
+  const garland = document.getElementById('garland');
+  for (let i = 0; i < 40; i++) {
+    const s = document.createElement('span');
+    garland.appendChild(s);
+  }
+
+  // Ёлка
+  function renderTree() {
+    document.getElementById('treeToys').textContent = '🎁'.repeat(Math.min(treeToysCount, 8));
+    document.getElementById('treeTitle').textContent = treeMode ? 'Кликни по ёлке!' : 'Украсить';
+  }
+  document.getElementById('tree').onclick = () => {
+    if (!treeMode) return;
+    treeToysCount++;
+    localStorage.setItem('treeToysCount', treeToysCount);
+    renderTree();
+  };
+  renderTree();
 
   const canvas = document.getElementById('snow');
   const ctx = canvas.getContext('2d');
@@ -287,10 +382,15 @@
   }
   updateTimer(); setInterval(updateTimer, 1000);
 
+  // Настройки
   const overlaySettings = document.getElementById('settingsOverlay');
   const swSnow = document.getElementById('swSnow');
   const swMusic = document.getElementById('swMusic');
+  const swGarland = document.getElementById('swGarland');
+  const swTree = document.getElementById('swTree');
+  const swTreeMode = document.getElementById('swTreeMode');
   const music = document.getElementById('bgMusic');
+
   document.getElementById('btnSettings').onclick = () => overlaySettings.classList.add('open');
   document.getElementById('closeSettings').onclick = () => overlaySettings.classList.remove('open');
   swSnow.onclick = () => { snowOn = !snowOn; swSnow.classList.toggle('on', snowOn); };
@@ -298,7 +398,21 @@
     if (music.paused) { music.play().catch(()=>{}); swMusic.classList.add('on'); }
     else { music.pause(); swMusic.classList.remove('on'); }
   };
+  swGarland.onclick = () => {
+    swGarland.classList.toggle('on');
+    garland.style.display = swGarland.classList.contains('on') ? 'flex' : 'none';
+  };
+  swTree.onclick = () => {
+    swTree.classList.toggle('on');
+    document.getElementById('treeWrap').style.display = swTree.classList.contains('on') ? 'block' : 'none';
+  };
+  swTreeMode.onclick = () => {
+    treeMode = !treeMode;
+    swTreeMode.classList.toggle('on', treeMode);
+    renderTree();
+  };
 
+  // Авторизация
   const overlayAuth = document.getElementById('authOverlay');
   const authTitle = document.getElementById('authTitle');
   const nameField = document.getElementById('nameField');
@@ -361,6 +475,49 @@
     catch (e) { alert('Ошибка анонимного входа: ' + e.message); }
   };
 
+  // Профиль
+  const overlayProfile = document.getElementById('profileOverlay');
+  const profileInfo = document.getElementById('profileInfo');
+  const profileName = document.getElementById('profileName');
+  const profileMsg = document.getElementById('profileMsg');
+
+  document.getElementById('btnProfile').onclick = () => {
+    if (!currentUser) { alert('Войдите в аккаунт'); return; }
+    profileMsg.textContent = '';
+    profileName.value = currentUser.displayName || '';
+    profileInfo.innerHTML = `
+      <div class="profile-row"><span>ID</span><span>${currentUser.uid}</span></div>
+      <div class="profile-row"><span>Почта</span><span>${currentUser.email || '—'}</span></div>
+      <div class="profile-row"><span>Имя</span><span>${currentUser.displayName || '—'}</span></div>
+      <div class="profile-row"><span>Роль</span><span>${isOwner(currentUser) ? 'Админ' : 'Пользователь'}</span></div>
+    `;
+    overlayProfile.classList.add('open');
+  };
+  document.getElementById('btnCloseProfile').onclick = () => overlayProfile.classList.remove('open');
+
+  document.getElementById('btnSaveProfile').onclick = async () => {
+    const newName = profileName.value.trim();
+    if (!newName) { profileMsg.textContent = 'Введите имя'; profileMsg.className = 'msg error'; return; }
+    try {
+      await updateProfile(currentUser, { displayName: newName });
+      await updateDoc(doc(db, 'Users', currentUser.uid), { name: newName });
+      profileMsg.textContent = 'Сохранено'; profileMsg.className = 'msg ok';
+      setTimeout(() => overlayProfile.classList.remove('open'), 800);
+    } catch (e) { profileMsg.textContent = e.message; profileMsg.className = 'msg error'; }
+  };
+
+  document.getElementById('btnDeleteAccount').onclick = async () => {
+    if (!confirm('Удалить аккаунт навсегда? Это действие необратимо.')) return;
+    try {
+      await deleteDoc(doc(db, 'Users', currentUser.uid));
+      await deleteUser(currentUser);
+      overlayProfile.classList.remove('open');
+      alert('Аккаунт удалён');
+    } catch (e) {
+      alert('Ошибка удаления: ' + e.message + '\n\nЕсли давно не входили, перезайдите и попробуйте снова.');
+    }
+  };
+
   async function ensureUserDoc(user) {
     const ref = doc(db, 'Users', user.uid);
     const snap = await getDoc(ref);
@@ -386,6 +543,7 @@
     const btnAuth = document.getElementById('btnAuth');
     const btnGoogle = document.getElementById('btnGoogle');
     const btnAnon = document.getElementById('btnAnon');
+    const btnProfile = document.getElementById('btnProfile');
     const publishWrap = document.getElementById('publishWrap');
     const btnAdmin = document.getElementById('btnAdmin');
     const myIdWrap = document.getElementById('myIdWrap');
@@ -400,6 +558,7 @@
       btnAuth.textContent = 'Выйти';
       btnGoogle.style.display = 'none';
       btnAnon.style.display = 'none';
+      btnProfile.style.display = 'inline-block';
       publishWrap.style.display = 'block';
       btnAdmin.style.display = isOwner(user) ? 'inline-block' : 'none';
       myIdWrap.style.display = 'block';
@@ -416,6 +575,7 @@
       btnAuth.textContent = 'Войти / Регистрация';
       btnGoogle.style.display = 'inline-block';
       btnAnon.style.display = 'inline-block';
+      btnProfile.style.display = 'none';
       publishWrap.style.display = 'none';
       btnAdmin.style.display = 'none';
       myIdWrap.style.display = 'none';
@@ -423,7 +583,7 @@
     loadScripts();
   });
 
-  // --- Публикация ---
+  // Публикация
   const overlayPub = document.getElementById('publishOverlay');
   const pubMsg = document.getElementById('pubMsg');
   document.getElementById('btnPublish').onclick = () => { pubMsg.textContent=''; overlayPub.classList.add('open'); };
@@ -438,10 +598,7 @@
     const code = document.getElementById('pubCode').value;
     const filesInput = document.getElementById('pubFiles');
     if (!title || !code) { pubMsg.textContent = 'Заполните название и код'; pubMsg.className='msg error'; return; }
-
-    // файлы (имена)
     const fileNames = filesInput.files ? Array.from(filesInput.files).map(f => f.name) : [];
-
     try {
       await addDoc(collection(db, 'Scripts'), {
         title, desc, place, code,
@@ -459,7 +616,7 @@
     } catch (e) { pubMsg.textContent = e.message; pubMsg.className='msg error'; }
   };
 
-  // --- Лента ---
+  // Лента
   const feed = document.getElementById('feed');
   const searchInput = document.getElementById('searchInput');
   const AVATAR_COLORS = ['#e74c3c','#3498db','#9b59b6','#2ecc71','#f39c12','#1abc9c','#e67e22','#34495e'];
@@ -470,25 +627,19 @@
     if (!ratings) return 0;
     const vals = Object.values(ratings);
     if (!vals.length) return 0;
-    const sum = vals.reduce((a,b) => a + b, 0);
-    return sum / vals.length;
+    return vals.reduce((a,b) => a + b, 0) / vals.length;
   }
 
   function renderFeed(list) {
     feed.innerHTML = '';
     if (!list.length) { feed.innerHTML = '<div class="empty">Скриптов пока нет</div>'; return; }
-
-    // фильтрация
     let filtered = list.slice();
-    if (currentFilter === 'top') {
-      filtered.sort((a,b) => calcAvg(b.ratings) - calcAvg(a.ratings));
-    } else if (currentFilter === 'new') {
-      filtered.sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    }
+    if (currentFilter === 'top') filtered.sort((a,b) => calcAvg(b.ratings) - calcAvg(a.ratings));
+    if (currentFilter === 'new') filtered.sort((a,b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
 
     for (const s of filtered) {
       const author = s.author || 'Аноним';
-      const badge = s.verified ? ' <span class="badge-admin" title="Проверенный">✔</span>' : '';
+      const badge = s.verified ? ' <span class="badge-admin">✔</span>' : '';
       const place = s.place ? ` <span style="font-size:11px;background:#1a73e8;padding:2px 6px;border-radius:6px;">${escapeHtml(s.place)}</span>` : '';
       const avg = calcAvg(s.ratings);
       const ratingStr = avg > 0 ? `${avg.toFixed(1)} ⭐️` : '';
@@ -526,7 +677,6 @@
     ));
   };
 
-  // фильтры
   document.querySelectorAll('.chip').forEach(chip => {
     chip.onclick = () => {
       document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
@@ -536,7 +686,7 @@
     };
   });
 
-  // --- Просмотр ---
+  // Просмотр
   const overlayView = document.getElementById('viewOverlay');
   function openView(s) {
     currentViewScript = s;
@@ -555,7 +705,6 @@
         filesBox.appendChild(d);
       });
     }
-
     document.getElementById('viewCode').textContent = s.code || '';
     renderRating(s);
     overlayView.classList.add('open');
@@ -566,7 +715,6 @@
     const vals = Object.values(ratings);
     const avg = vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : 0;
     document.getElementById('avgRating').textContent = avg > 0 ? avg.toFixed(1) + ' ⭐️' : '0.0 ⭐️';
-
     const btns = document.getElementById('rateButtons');
     btns.innerHTML = '';
     for (let i = 1; i <= 10; i++) {
@@ -594,22 +742,23 @@
       await navigator.clipboard.writeText(document.getElementById('viewCode').textContent);
       const b = document.getElementById('btnCopy');
       b.textContent = '✅ Скопировано';
-      b.classList.add('green');
       setTimeout(() => { b.textContent = '📋 Скопировать'; }, 1500);
     } catch { alert('Не удалось скопировать'); }
   };
 
-  // --- Админка ---
+  // Админка
   const overlayAdmin = document.getElementById('adminOverlay');
-  const adminList = document.getElementById('adminList');
+  const adminContent = document.getElementById('adminContent');
   document.getElementById('btnAdmin').onclick = () => { loadAdminUsers(); overlayAdmin.classList.add('open'); };
   document.getElementById('btnCloseAdmin').onclick = () => overlayAdmin.classList.remove('open');
+  document.getElementById('adminTabUsers').onclick = () => loadAdminUsers();
+  document.getElementById('adminTabScripts').onclick = () => loadAdminScripts();
 
   async function loadAdminUsers() {
-    adminList.innerHTML = 'Загрузка...';
+    adminContent.innerHTML = 'Загрузка...';
     try {
       const snap = await getDocs(collection(db, 'Users'));
-      adminList.innerHTML = '';
+      adminContent.innerHTML = '';
       snap.forEach(d => {
         const u = d.data();
         const uid = d.id;
@@ -639,12 +788,38 @@
             loadAdminUsers();
           };
         });
-        adminList.appendChild(div);
+        adminContent.appendChild(div);
       });
-    } catch (e) { adminList.textContent = 'Ошибка: ' + e.message; }
+    } catch (e) { adminContent.textContent = 'Ошибка: ' + e.message; }
+  }
+
+  async function loadAdminScripts() {
+    adminContent.innerHTML = 'Загрузка...';
+    try {
+      const snap = await getDocs(collection(db, 'Scripts'));
+      adminContent.innerHTML = '';
+      snap.forEach(d => {
+        const s = d.data();
+        const div = document.createElement('div');
+        div.className = 'admin-user';
+        div.innerHTML = `
+          <div class="name">${escapeHtml(s.title || 'Без названия')}</div>
+          <div class="meta">${escapeHtml(s.author || '')} · ID: ${d.id}</div>
+          <div class="actions">
+            <button class="btn red" data-act="del">Удалить скрипт</button>
+          </div>`;
+        div.querySelector('button').onclick = async () => {
+          if (!confirm('Удалить скрипт "' + (s.title || '') + '"?')) return;
+          await deleteDoc(doc(db, 'Scripts', d.id));
+          loadAdminScripts();
+          loadScripts();
+        };
+        adminContent.appendChild(div);
+      });
+    } catch (e) { adminContent.textContent = 'Ошибка: ' + e.message; }
   }
 
   loadScripts();
 </script>
 </body>
-      </html>
+ </html>
