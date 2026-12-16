@@ -1,2 +1,0 @@
-# BomScripts
-Сайт 
