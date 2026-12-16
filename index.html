@@ -9,34 +9,17 @@
   html, body { min-height: 100%; background: #000; color: #fff; font-family: 'Segoe UI', Arial, sans-serif; }
   #snow { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
 
-  /* Гирлянда */
-  .garland {
-    position: fixed; top: 0; left: 0; width: 100%; height: 16px; z-index: 5;
-    display: flex; justify-content: space-around; pointer-events: none;
-  }
-  .garland span {
-    width: 8px; height: 8px; border-radius: 50%; margin-top: 4px;
-    animation: blink 1.5s infinite;
-  }
-  @keyframes blink {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.3; }
-  }
-  .garland span:nth-child(5n+1) { background: #ff4b4b; animation-delay: 0s; }
-  .garland span:nth-child(5n+2) { background: #ffd166; animation-delay: 0.3s; }
-  .garland span:nth-child(5n+3) { background: #4da3ff; animation-delay: 0.6s; }
-  .garland span:nth-child(5n+4) { background: #51cf66; animation-delay: 0.9s; }
-  .garland span:nth-child(5n+5) { background: #c77dff; animation-delay: 1.2s; }
+  .garland { position: fixed; top: 0; left: 0; width: 100%; height: 16px; z-index: 5; display: flex; justify-content: space-around; pointer-events: none; }
+  .garland span { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .garland span:nth-child(5n+1){background:#ff4b4b}
+  .garland span:nth-child(5n+2){background:#ffd166}
+  .garland span:nth-child(5n+3){background:#4da3ff}
+  .garland span:nth-child(5n+4){background:#51cf66}
+  .garland span:nth-child(5n+5){background:#c77dff}
 
-  /* Ёлка */
-  .tree-wrap {
-    position: fixed; right: 12px; bottom: 12px; z-index: 6; text-align: center;
-    user-select: none;
-  }
-  .tree {
-    font-size: 64px; cursor: pointer; filter: drop-shadow(0 0 12px rgba(81,207,102,0.6));
-    transition: transform .1s;
-  }
+  .tree-wrap { position: fixed; right: 12px; bottom: 12px; z-index: 6; text-align: center; user-select: none; }
+  .tree { font-size: 64px; cursor: pointer; filter: drop-shadow(0 0 12px rgba(81,207,102,0.6)); transition: transform .1s; }
   .tree:active { transform: scale(0.92); }
   .tree-toys { font-size: 20px; margin-top: -10px; min-height: 22px; }
   .tree-title { font-size: 10px; opacity: 0.6; }
@@ -81,7 +64,7 @@
 
   .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .overlay.open { display: flex; }
-  .modal { background: #111; border: 1px solid #333; border-radius: 18px; padding: 22px; width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 0 40px rgba(0,0,0,0.8); }
+  .modal { background: #111; border: 1px solid #333; border-radius: 18px; padding: 22px; width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 0 40px rgba(0,0,0,0.8); }
   .modal h2 { font-size: 20px; margin-bottom: 14px; }
   .field { margin-bottom: 10px; }
   .field label { display: block; font-size: 12px; opacity: 0.6; margin-bottom: 4px; }
@@ -119,6 +102,17 @@
 
   .profile-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #222; font-size: 14px; }
   .profile-row span:first-child { opacity: 0.6; }
+
+  /* ЧАТ */
+  .chat-messages { display: flex; flex-direction: column; gap: 8px; max-height: 40vh; overflow-y: auto; padding: 8px; background: #0a0a0a; border: 1px solid #222; border-radius: 10px; margin-bottom: 10px; }
+  .chat-msg { padding: 6px 10px; border-radius: 10px; background: #151515; border: 1px solid #222; }
+  .chat-msg .meta { font-size: 11px; opacity: 0.7; margin-bottom: 3px; }
+  .chat-msg .text { font-size: 14px; }
+  .tag-owner { color: #ffd700; font-weight: 900; }
+  .tag-admin { color: #ff4b4b; font-weight: 900; }
+  .tag-moder { color: #4da3ff; font-weight: 900; }
+  .chat-input-row { display: flex; gap: 8px; }
+  .chat-input-row input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #333; background: #0a0a0a; color: #fff; }
 </style>
 </head>
 <body>
@@ -138,6 +132,7 @@
     <div class="logo">BomScripts</div>
     <div class="top-actions">
       <button class="btn" id="btnSettings">⚙ Настройки</button>
+      <button class="btn" id="btnChat">💬 Общий чат</button>
       <button class="btn" id="btnAdmin" style="display:none;">🛡 Админ-панель</button>
       <button class="btn" id="btnProfile">👤 Профиль</button>
       <button class="btn" id="btnAnon">👤 Войти анонимно</button>
@@ -187,6 +182,19 @@
     <div class="switch-row"><span>Ёлочка</span><button class="switch on" id="swTree"></button></div>
     <div class="switch-row"><span>Режим украшения ёлки</span><button class="switch" id="swTreeMode"></button></div>
     <div class="modal-actions"><button class="btn" id="closeSettings">Закрыть</button></div>
+  </div>
+</div>
+
+<!-- Чат -->
+<div class="overlay" id="chatOverlay">
+  <div class="modal">
+    <h2 id="chatTitle">Общий чат</h2>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div class="chat-input-row">
+      <input id="chatInput" placeholder="Написать сообщение...">
+      <button class="btn blue" id="btnSendChat">Отправить</button>
+    </div>
+    <div class="modal-actions"><button class="btn" id="btnCloseChat">Закрыть</button></div>
   </div>
 </div>
 
@@ -257,6 +265,7 @@
       <span id="rateButtons"></span>
     </div>
     <div class="modal-actions">
+      <button class="btn" id="btnChatAuthor">💬 Написать автору</button>
       <button class="btn" id="btnCloseView">Закрыть</button>
       <button class="btn green" id="btnCopy">📋 Скопировать</button>
     </div>
@@ -305,8 +314,8 @@
   const db = getFirestore(app);
 
   const OWNER_UID = "EAljnD7ihRaSCJHxlvxcHXp2Jas1";
-  const ADMIN_NAMES = ["Костя", "Matroskin", "matroskin"];
   const ADMIN_UIDS = [OWNER_UID];
+  const ADMIN_NAMES = ["Костя", "Matroskin", "matroskin"];
 
   let currentUser = null;
   let authMode = 'register';
@@ -317,6 +326,9 @@
   let treeMode = false;
   let treeToysCount = parseInt(localStorage.getItem('treeToysCount') || '0');
 
+  let currentChatId = 'general';
+  let chatUnsub = null;
+
   function isOwner(user) {
     if (!user) return false;
     if (ADMIN_UIDS.includes(user.uid)) return true;
@@ -326,12 +338,22 @@
     return false;
   }
 
+  function isModer(user) {
+    if (!user) return false;
+    if (currentUserDoc && currentUserDoc.role === 'moder') return true;
+    return false;
+  }
+
+  function getRoleTag(user) {
+    if (isOwner(user)) return '<span class="tag-owner">OWNER 👨‍💻</span>';
+    if (isModer(user)) return '<span class="tag-moder">MODER 📢</span>';
+    if (currentUserDoc && currentUserDoc.role === 'admin') return '<span class="tag-admin">ADMIN 🛠</span>';
+    return '';
+  }
+
   // Гирлянда
   const garland = document.getElementById('garland');
-  for (let i = 0; i < 40; i++) {
-    const s = document.createElement('span');
-    garland.appendChild(s);
-  }
+  for (let i = 0; i < 40; i++) garland.appendChild(document.createElement('span'));
 
   // Ёлка
   function renderTree() {
@@ -346,6 +368,7 @@
   };
   renderTree();
 
+  // Снег
   const canvas = document.getElementById('snow');
   const ctx = canvas.getContext('2d');
   let W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
@@ -489,7 +512,7 @@
       <div class="profile-row"><span>ID</span><span>${currentUser.uid}</span></div>
       <div class="profile-row"><span>Почта</span><span>${currentUser.email || '—'}</span></div>
       <div class="profile-row"><span>Имя</span><span>${currentUser.displayName || '—'}</span></div>
-      <div class="profile-row"><span>Роль</span><span>${isOwner(currentUser) ? 'Админ' : 'Пользователь'}</span></div>
+      <div class="profile-row"><span>Роль</span><span>${isOwner(currentUser) ? 'OWNER' : (isModer(currentUser) ? 'MODER' : (currentUserDoc?.role === 'admin' ? 'ADMIN' : 'Пользователь'))}</span></div>
     `;
     overlayProfile.classList.add('open');
   };
@@ -507,14 +530,14 @@
   };
 
   document.getElementById('btnDeleteAccount').onclick = async () => {
-    if (!confirm('Удалить аккаунт навсегда? Это действие необратимо.')) return;
+    if (!confirm('Удалить аккаунт навсегда?')) return;
     try {
       await deleteDoc(doc(db, 'Users', currentUser.uid));
       await deleteUser(currentUser);
       overlayProfile.classList.remove('open');
       alert('Аккаунт удалён');
     } catch (e) {
-      alert('Ошибка удаления: ' + e.message + '\n\nЕсли давно не входили, перезайдите и попробуйте снова.');
+      alert('Ошибка удаления: ' + e.message);
     }
   };
 
@@ -530,6 +553,7 @@
         anonymous: !!user.isAnonymous,
         banned: false,
         muted: false,
+        role: isOwner(user) ? 'owner' : 'user',
         verified: verifiedByDefault,
         createdAt: serverTimestamp()
       });
@@ -746,6 +770,62 @@
     } catch { alert('Не удалось скопировать'); }
   };
 
+  // ЧАТ
+  const overlayChat = document.getElementById('chatOverlay');
+  const chatTitle = document.getElementById('chatTitle');
+  const chatMessages = document.getElementById('chatMessages');
+  const chatInput = document.getElementById('chatInput');
+
+  function openChat(chatId, title) {
+    if (!currentUser) { alert('Войдите, чтобы открыть чат'); return; }
+    currentChatId = chatId;
+    chatTitle.textContent = title;
+    if (chatUnsub) chatUnsub();
+    const q = query(collection(db, 'Chats', chatId, 'Messages'), orderBy('createdAt', 'asc'));
+    chatUnsub = onSnapshot(q, (snap) => {
+      chatMessages.innerHTML = '';
+      snap.forEach(d => {
+        const m = d.data();
+        const div = document.createElement('div');
+        div.className = 'chat-msg';
+        const role = m.roleTag || '';
+        div.innerHTML = `<div class="meta">${role} ${escapeHtml(m.author || '')} · ${m.createdAt?.toDate ? m.createdAt.toDate().toLocaleTimeString() : ''}</div>
+                         <div class="text">${escapeHtml(m.text || '')}</div>`;
+        chatMessages.appendChild(div);
+      });
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    });
+    overlayChat.classList.add('open');
+  }
+
+  document.getElementById('btnChat').onclick = () => openChat('general', '💬 Общий чат');
+  document.getElementById('btnCloseChat').onclick = () => {
+    overlayChat.classList.remove('open');
+    if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+  };
+
+  document.getElementById('btnSendChat').onclick = async () => {
+    const text = chatInput.value.trim();
+    if (!text) return;
+    if (!currentUser) { alert('Войдите'); return; }
+    const author = currentUser.displayName || (currentUser.isAnonymous ? 'Гость' : currentUser.email);
+    await addDoc(collection(db, 'Chats', currentChatId, 'Messages'), {
+      text,
+      author,
+      uid: currentUser.uid,
+      roleTag: getRoleTag(currentUser),
+      createdAt: serverTimestamp()
+    });
+    chatInput.value = '';
+  };
+
+  document.getElementById('btnChatAuthor').onclick = () => {
+    if (!currentViewScript) return;
+    const authorUid = currentViewScript.uid;
+    const chatId = [currentUser.uid, authorUid].sort().join('_');
+    openChat(chatId, '💬 Чат с ' + (currentViewScript.author || 'автором'));
+  };
+
   // Админка
   const overlayAdmin = document.getElementById('adminOverlay');
   const adminContent = document.getElementById('adminContent');
@@ -822,4 +902,4 @@
   loadScripts();
 </script>
 </body>
- </html>
+                                                       </html>
